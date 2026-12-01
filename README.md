@@ -11,7 +11,14 @@ No Claude Code:
 
 ```text
 /plugin marketplace add ivancley/flow
-/plugin install flow@flow-marketplace
+/plugin install flow@flow
+```
+
+Ou pelo terminal (no app desktop e nas IDEs, onde o `/plugin` não está disponível):
+
+```bash
+claude plugin marketplace add ivancley/flow
+claude plugin install flow@flow --scope user
 ```
 
 Depois, dentro do projeto:
