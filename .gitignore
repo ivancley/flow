@@ -1,0 +1,5 @@
+# Estado local do flow e notas de sessão
+.claude/
+.data/
+
+.DS_Store

@@ -1,0 +1,150 @@
+---
+name: plan
+description: Etapa 4 do flow (Fatias) — corta a change aprovada em fatias verticais, cada uma com entrega, cenários, testes, tarefas e prova, e grava fatias.md em .claude/changes/<slug>/ para aprovação. Só roda sobre change com as Etapas 1 a 3 aprovadas. Use quando o usuário pedir para planejar, fatiar ou quebrar a implementação de uma change em partes ("vamos planejar", "faz o plano", "quebra em fatias"), ou para retomar o plano de uma change. Para ideia nova use a skill discover; para desenho técnico, a design.
+argument-hint: [slug-da-change-opcional]
+---
+
+# Plan — Etapa 4, Fatias
+
+A implementação anda em **fatias verticais**: cada uma atravessa todas as camadas que precisa e
+termina num estado que roda, é testado e pode ser mostrado. Nada de construção horizontal — todo o
+banco, depois toda a API, depois toda a tela, sem nada testável até o fim. Esta skill decide as
+fatias, em ordem; não escreve código.
+
+## Entrada
+
+```text
+$ARGUMENTS
+```
+
+`$ARGUMENTS` é opcional: o slug (ou um trecho dele) da change.
+
+`<raiz>` = raiz do repositório git do diretório atual (`git rev-parse --show-toplevel`); fora de
+um repositório, o diretório atual. Caminhos em `.claude/` são relativos ao **checkout principal**
+(`<estado>`, ver *Onde mora o estado* em `${CLAUDE_PLUGIN_ROOT}/comum/git.md`), o mesmo para todos
+os worktrees; os demais (`docs/`, `CLAUDE.md`, código), a `<raiz>`.
+
+---
+
+## Passo 1 — Escolher a change
+
+Liste as changes como em *Listar changes* de `${CLAUDE_PLUGIN_ROOT}/comum/git.md`.
+Escolhida a change, entre na branch dela (*Entrar na branch*, `git.md`) antes de ler ou gravar
+qualquer artefato.
+
+Elegível = change aberta (`status.md` sem `Estado: concluída`) com a Etapa 3 aprovada e a Etapa 2
+aprovada ou `não se aplica`.
+
+- **Nenhuma elegível** → não comece. Diga qual etapa falta na change mais adiantada e indique o
+  passo: Etapa 1 → `/discover`; Etapa 2 ou 3 → `/design`. Sem nenhuma change, indique `/discover`.
+- **Com argumento** → a elegível cujo slug contém o trecho; se casar com uma não elegível, diga
+  qual etapa falta e indique o passo.
+- **Uma elegível** → use essa, dizendo qual.
+- **Várias** → liste (`<slug> — <etapa atual>`) e pergunte qual.
+
+**Retomada**: se a Etapa 4 já está aprovada, diga isso e indique `/implement`; só reabra se o
+usuário pedir. Se está em andamento, continue do `fatias.md` existente.
+
+## Passo 2 — Ler
+
+- A change inteira, com atenção a `specs/` (os cenários) e `program-design.md` (arquivos,
+  assinaturas, plano de testes, seções do projeto).
+- O código que a mudança toca — para ordenar as fatias pelo que já existe e pelo que depende do quê.
+
+## Passo 3 — Cortar as fatias
+
+### Ordem na trilha completa
+
+1. **Fatia 1 — tracer bullet**: liga as pontas com o mínimo — dado fixo, resposta simulada,
+   tela stub — mas roda de ponta a ponta e quem usa vê. Faz quase nada.
+2. **Fatia 2 — caminho feliz**: troca o simulado pela lógica real do caminho principal.
+3. **Fatia 3 em diante**: uma capacidade por fatia — regra de negócio, caminho de erro, borda,
+   polimento —, cada uma terminando testável.
+
+### Trilha leve
+
+Sem tracer bullet obrigatório: a mudança mexe no que já está ligado. **Uma fatia só é permitida.**
+Se houver mais de uma, cada uma continua vertical e testável.
+
+### Regras de corte
+
+- Toda fatia termina num estado que roda e tem prova.
+- Uma fatia deve ser revisável de uma vez. Se cobre mais de uma capacidade, divida.
+- **Proibido**: fatia que é só uma camada (só banco, só API, só tela), fatia que só prepara a próxima
+  sem nada demonstrável.
+- **Cobertura**: cada cenário das `specs/` da change e cada teste do *Plano de testes* do
+  `program-design.md` cai em **exatamente uma** fatia.
+
+**Retrocesso**: se o fatiamento mostrar erro no program design — um arquivo que falta, um teste
+que não cabe em fatia nenhuma, uma assinatura que não fecha —, pare. Diga o que está errado; a
+Etapa 3 volta para "em andamento" no `status.md` e é corrigida e reaprovada pela skill `design`
+antes de o plano seguir.
+
+## Passo 4 — Escrever `fatias.md`
+
+Grave `.claude/changes/<slug>/fatias.md`:
+
+```markdown
+# Fatias: <título>
+
+## Fatia 1 — <nome curto>
+
+**Entrega**: <o que quem usa vê ou consegue fazer ao fim desta fatia, em uma linha>
+
+**Cenários**:
+- `<capacidade>` › <cenário>
+
+**Testes**:
+- `<nome_do_teste>`
+
+**Tarefas**:
+- [ ] <tarefa> — `<arquivo>`
+
+**Prova**: <como demonstrar: comando, chamada ou tela + passos, e o resultado esperado>
+
+## Fatia 2 — <nome curto>
+
+...
+
+## Cobertura
+
+| Cenário | Fatia |
+|---------|-------|
+| `<capacidade>` › <cenário> | 2 |
+
+| Teste | Fatia |
+|-------|-------|
+| `<nome_do_teste>` | 2 |
+```
+
+- **Tarefas**: de 3 a 8 por fatia, citando os arquivos do *Arquivos* do program design. Escrever
+  os testes da fatia é uma tarefa.
+- **Cenários** e **Testes** podem ficar vazios numa fatia (o tracer bullet costuma não fechar
+  cenário), mas a fatia nunca fica sem **Prova**.
+- A **Cobertura** lista todos os cenários e todos os testes da change. Antes de pedir aprovação,
+  confira: nenhum cenário ou teste sem fatia, nenhum em duas fatias. Sobra ou duplicata impede a
+  aprovação — corrija o corte.
+- O plano não fala em PR: o corte em PRs é feito no fim da implementação, pelo diff real.
+
+## Passo 5 — Aprovação
+
+1. Apresente no máximo 10 bullets: a lista de fatias, uma linha cada (`N. <entrega>`), e o que
+   mais pesa no corte. Dê o caminho do `fatias.md`; não cole o arquivo.
+2. Pergunte exatamente: **"Aprova a Etapa 4, ou o que deve mudar?"**
+3. Aprovação é um sim claro. Qualquer outra coisa: ajuste o `fatias.md` e pergunte de novo.
+4. Aprovado, no `status.md`:
+   - `Etapa 4 — Fatias: aprovada em AAAA-MM-DD`;
+   - a seção `## Fatias` vira o índice, uma linha por fatia:
+
+     ```markdown
+     1. <entrega> — pendente
+     2. <entrega> — pendente
+     ```
+
+     Estados: `pendente`, `em andamento`, `concluída em AAAA-MM-DD`. As tarefas ficam só no
+     `fatias.md`.
+
+## Próximo passo
+
+Com a Etapa 4 aprovada, diga em uma linha: a implementação começa pela fatia 1 — `/implement`.
+Não comece sem o usuário pedir.

@@ -1,0 +1,14 @@
+{
+  "name": "flow-marketplace",
+  "description": "Marketplace local do plugin flow",
+  "owner": {
+    "name": "Ivancley Brito"
+  },
+  "plugins": [
+    {
+      "name": "flow",
+      "source": "./",
+      "description": "Conduz o desenvolvimento por conversa, do mapeamento do projeto à entrega"
+    }
+  ]
+}

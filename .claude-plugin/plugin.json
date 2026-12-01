@@ -1,0 +1,15 @@
+{
+  "name": "flow",
+  "description": "Conduz o desenvolvimento por conversa, do mapeamento do projeto à entrega",
+  "version": "0.1.0",
+  "author": {
+    "name": "Ivancley Brito"
+  },
+  "homepage": "https://github.com/ivancley/flow",
+  "repository": "https://github.com/ivancley/flow",
+  "license": "MIT",
+  "keywords": ["workflow", "tdd", "specs", "docker", "pull-requests"],
+  "network": {
+    "hosts": ["github.com", "api.github.com"]
+  }
+}
