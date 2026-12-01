@@ -5,6 +5,10 @@ conversa: do pedido em linguagem natural ao merge, em fatias verticais com teste
 revisão e PRs revisáveis. Inclui gestão de containers Docker que sobe só o que o trabalho usa e
 para o que fica ocioso.
 
+```bash
+claude plugin marketplace add ivancley/flow && claude plugin install flow@flow --scope user
+```
+
 ## Instalação
 
 No Claude Code:
