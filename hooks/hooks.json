@@ -1,6 +1,14 @@
 {
-  "description": "Presença da sessão e monitor de containers ociosos do flow. Sem efeito em projeto sem a seção ## Containers no .claude/flow.md.",
+  "description": "Presença da sessão e monitor de containers ociosos do flow (sem efeito em projeto sem a seção ## Containers no .claude/flow.md), e trava de leitura de arquivo grande no modo autônomo (sem efeito fora do autonomo.sh).",
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read",
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/leitura-hook.sh\"", "timeout": 5 }
+        ]
+      }
+    ],
     "SessionStart": [
       {
         "hooks": [

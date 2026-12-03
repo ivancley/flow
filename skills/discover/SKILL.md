@@ -88,7 +88,8 @@ para a completa**, avise em uma linha e atualize o `status.md` (trilha e Etapa 2
 - `docs/adr/` — alguma decisão já fecha a questão?
 - `docs/arquitetura/` — só para não perguntar o que já está decidido; não comece a desenhar.
 - O código, quando a ideia mexe em algo que existe — para entender o comportamento atual, não
-  para propor solução.
+  para propor solução. Pergunte a um subagente (`Explore`, quando disponível) como a coisa se
+  comporta hoje e fique só com a resposta; não leia arquivos inteiros nesta conversa.
 
 Diga em até três linhas o que entendeu e o que já está decidido por esses documentos (citando a
 fonte). Só então comece a entrevista.
@@ -261,6 +262,9 @@ Depois da aprovação, diga em uma linha o que vem a seguir:
 - **Leve** → Etapa 3, program design curto: `/design`.
 
 Não comece a próxima etapa sem o usuário pedir.
+
+Acrescente: "Antes, vale um `/clear`: a proposta e as specs estão gravadas, e o desenho não precisa
+da entrevista em contexto — começar limpo gasta menos da sua janela de uso."
 
 ---
 

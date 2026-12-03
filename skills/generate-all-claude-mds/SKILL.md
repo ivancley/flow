@@ -125,13 +125,19 @@ Para cada diretório da lista, na ordem, leia os arquivos dele (no modo incremen
 
 - Frases completas, em português, sem jargão desnecessário.
 - Omita seções que não se aplicam.
-- Entre **30 e 80 linhas** por arquivo.
+- Entre **30 e 80 linhas** por arquivo. O da **raiz** tem teto de **60 linhas**: ele entra no
+  contexto de toda sessão e é reenviado em cada chamada, então cada linha dele é paga milhares de
+  vezes. Os de subpasta só carregam quando a sessão trabalha ali — é para eles que o detalhe vai.
+- Na raiz, só o que vale para **qualquer** tarefa no projeto. Regra, armadilha ou convenção de uma
+  área só mora no `CLAUDE.md` dessa área. Na dúvida, desça.
+- Nada que o código já diz sozinho (lista de todos os arquivos, assinaturas, dependências do
+  manifesto): aponte o arquivo, não transcreva.
 - **Nunca duplique** informação entre pai e filho.
 - Links de Submódulos em caminho relativo ao próprio arquivo.
 - Não inclua: Instalação, Uso, Contribuindo, Licença, versões, datas, links externos, conteúdo que repete o README.
 - O `CLAUDE.md` da raiz é **só o mapa do projeto**: os comandos de qualidade **não** vão nele — moram no `.claude/flow.md`, que este comando não toca.
 
-**Arquivo existente**: se `<dir>/CLAUDE.md` já existe, gere a nova versão **preservando** o que foi escrito à mão e ainda é verdade (regras, armadilhas, convenções que o código não mostra). Mostre o que muda e peça confirmação antes de gravar. Para vários arquivos, mostre todos de uma vez e aceite resposta por arquivo:
+**Arquivo existente**: se `<dir>/CLAUDE.md` já existe, gere a nova versão **preservando** o que foi escrito à mão e ainda é verdade (regras, armadilhas, convenções que o código não mostra). Se o existente passa do teto (60 linhas na raiz, 80 nos demais), proponha junto mover o excedente para o `CLAUDE.md` da subpasta a que ele pertence — mover, nunca apagar — e mostre para onde vai cada trecho. Mostre o que muda e peça confirmação antes de gravar. Para vários arquivos, mostre todos de uma vez e aceite resposta por arquivo:
 
 ```
 CLAUDE.md a atualizar:
@@ -159,6 +165,8 @@ Mantidos (sem mudança ou recusados):
   tests/CLAUDE.md
 Órfãos (diretório sumiu ou deixou de ser relevante — não removidos):
   src/legado/CLAUDE.md
+Acima do teto (entram inteiros no contexto; vale enxugar):
+  CLAUDE.md — 140 linhas (teto 60)
 ```
 
 Omita as linhas que não se aplicam. Quando executado pelo `/inicio`, não mostre este relatório: as

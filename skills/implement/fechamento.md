@@ -5,6 +5,12 @@ mergeados ou merge local feito), as specs vivas atualizadas e `Estado: concluíd
 
 Leia `## Entrega` no `flow.md`: `Modo: solo` ou `Modo: time`. Linha ausente ou em branco = `time`.
 
+O fechamento roda os comandos mais barulhentos da change. Valem as regras de *Contexto custa* do
+[`ciclo.md`](ciclo.md): saída de teste, lint e build vai para um arquivo e só o fim (ou as falhas,
+achadas com `grep -n`) entra na conversa; `git diff` da change, primeiro `--stat`, depois arquivo
+por arquivo. Se a conversa já implementou várias fatias, sugira um `/clear` antes de começar: o
+fechamento lê o `status.md` e o diff, não a conversa.
+
 `<principal>` = branch principal (`git.md`). `<branch>` = a branch da change, da linha `Branch:` do
 `status.md` (`feat/<slug>` ou `fix/<slug>`). Diff da change = `git -C <raiz> diff <principal>...HEAD`.
 

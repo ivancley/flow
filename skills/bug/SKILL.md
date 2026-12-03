@@ -166,7 +166,8 @@ No formato da skill `plan`, em geral com **uma** fatia:
 - **Entrega**: o defeito deixa de acontecer, dito do ponto de vista de quem usa.
 - **Cenários**: o cenário da spec viva ou do delta.
 - **Testes**: o teste de regressão, que reproduz o defeito e falha antes da correção.
-- **Tarefas**: escrever o teste de regressão; a correção, arquivo por arquivo.
+- **Tarefas**: escrever o teste de regressão; a correção, arquivo por arquivo, cada arquivo entre
+  crases; e a linha `**Arquivos**: <N>` abaixo do título.
 - **Prova**: a reprodução do Passo 3 rodada de novo, com o resultado agora correto.
 - **Cobertura**: a tabela, com o cenário e o teste.
 
@@ -189,6 +190,8 @@ Só quando o Passo 6 pede.
 ## Próximo passo
 
 Diga em uma linha: a correção roda pela `implement` — `/implement`. Não comece sem o usuário pedir.
+Se a investigação foi longa (muita leitura de código e de logs), acrescente que um `/clear` antes
+gasta menos da janela de uso: o diagnóstico e a fatia estão gravados.
 
 ## Quando perguntar
 

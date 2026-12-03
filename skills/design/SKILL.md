@@ -65,6 +65,11 @@ Nunca desenhe contra um código imaginado. Leia:
 - `docs/arquitetura/` e `docs/adr/` — o que já está decidido não é redecidido.
 - `.claude/specs/` das capacidades afetadas.
 - O código que a mudança toca: os módulos, os padrões em uso, um exemplo parecido já construído.
+  Tudo o que entra nesta conversa é reenviado a cada chamada até o fim dela, então **explore por
+  subagente** (`Explore`, quando disponível): mande as perguntas ("como os módulos vizinhos
+  registram rotas?", "quem consome este model?", "há um exemplo parecido?") e peça a resposta
+  como `arquivo:linha` + resumo curto. Leia você mesmo, e por intervalo, só os trechos que o
+  desenho vai citar ou alterar. Arquivo inteiro, só quando o desenho depende dele por inteiro.
 - `.claude/flow.md` — a seção `## Seções do program design`.
 
 ## Quando perguntar
@@ -204,3 +209,7 @@ de produto, é retrocesso para a Etapa 1 (ver [Quando perguntar](#quando-pergunt
 
 Com a Etapa 3 aprovada, diga em uma linha: próxima é a Etapa 4, fatias — `/plan`. Não comece sem o
 usuário pedir.
+
+Acrescente: "Antes, vale um `/clear`: a arquitetura e o program design estão gravados, e o plano
+lê os arquivos, não esta conversa — começar limpo gasta menos da sua janela de uso."
+

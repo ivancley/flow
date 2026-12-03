@@ -31,6 +31,23 @@ Depois, dentro do projeto:
 /flow:inicio
 ```
 
+## Atualização
+
+No Claude Code:
+
+```text
+/plugin marketplace update flow
+/plugin update flow@flow
+```
+
+Ou pelo terminal:
+
+```bash
+claude plugin marketplace update flow && claude plugin update flow@flow --scope user
+```
+
+Reinicie o Claude Code (ou rode `/reload-plugins`) para a versão nova valer.
+
 ## Como funciona
 
 Cada mudança vira uma *change* em `.claude/changes/<slug>/` e passa por etapas, cada uma
@@ -41,12 +58,16 @@ aprovada por você antes da seguinte:
 | 1. Produto | `discover` | Entrevista uma pergunta por vez; grava proposta, specs com cenários (DADO/QUANDO/ENTÃO) e cria a branch `feat/<slug>` |
 | 2. Arquitetura | `design` | `arquitetura.md` e ADRs técnicos (só na trilha completa) |
 | 3. Program design | `design` | `program-design.md`: arquivos, assinaturas, plano de testes |
-| 4. Fatias | `plan` | `fatias.md`: fatias verticais com cenários, testes, tarefas e prova |
+| 4. Fatias | `plan` | `fatias.md`: fatias verticais com cenários, testes, tarefas e prova; e um dossiê por fatia (`fatias/NN.md`) com só o que a implementação dela precisa ler |
 | Implementação | `implement` | Uma fatia por vez: teste falhando, código, verificação focada, prova, commit. No fim, simplificação, revisão e PRs (ou merge local) |
 
 Mudanças pequenas seguem a **trilha leve** (sem a etapa de arquitetura). Defeitos têm a trilha
 própria `bug`: reproduz, separa sintoma de causa raiz e gera uma fatia de correção com teste de
 regressão.
+
+Cada etapa grava o que decidiu em arquivos, então a seguinte não precisa da conversa anterior: as
+skills sugerem um `/clear` entre etapas, leem só o trecho de que precisam e mandam a exploração
+de código para subagentes — tudo o que fica no contexto é reenviado a cada chamada.
 
 ## Skills
 
@@ -97,7 +118,10 @@ Para desligar, apague a seção `## Containers`. Sem ela, os hooks não fazem na
 ## Avisos
 
 - `/flow:autonomo` gera um comando que roda o Claude Code com `--dangerously-skip-permissions`.
-  Rode-o num container ou VM descartável.
+  Rode-o num container ou VM descartável. Ele usa o mesmo limite de uso das suas conversas: a
+  skill mostra uma estimativa de tokens antes de lançar, e o script para a fila ao bater no limite.
+  As sessões dele rodam sem servidores MCP (`--com-mcp` mantém) e com um hook que só deixa ler por
+  trechos os arquivos grandes fora das tarefas da fatia.
 - O monitor de containers para containers do repositório sem perguntar. Configure `Manter:` e o
   tempo de ociosidade antes de usar.
 

@@ -88,7 +88,7 @@ Nunca pare, nesta etapa, o que já estava de pé: quem enxuga é o monitor ou o 
 ### Subir para uma fatia (chamado pela implement)
 
 Igual a [Subir](#subir), mas os arquivos são os da fatia: os citados nas **Tarefas** da fatia no
-`fatias.md` e, para cada uma, os do *Arquivos* do `program-design.md`. Fatia que não toca nenhum
+`fatias.md` (não abra o `program-design.md` para isso). Fatia que não toca nenhum
 padrão do mapa → não sobe nada e diz isso em uma linha.
 
 Guarde a lista subida: ela vira a [anotação da fatia](#anotação-da-fatia).
