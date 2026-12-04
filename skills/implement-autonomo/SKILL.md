@@ -34,6 +34,36 @@ não descarte nem refaça o que já está escrito.
 
 ## 2. Executar
 
+**Nenhum subagente nesta sessão — nem os de leitura** (`Explore` inclusive), mesmo que o
+`CLAUDE.md` do projeto ou o `ciclo.md` mandem delegar. No `claude -p` o subagente roda em segundo
+plano e a sessão não espera por ele: quando o turno termina, o Claude Code dá um prazo às tarefas
+em segundo plano e então as mata, com a fatia no meio. Pergunta de localização se resolve com
+`grep -n` e leitura por intervalo. Comando demorado (testes, build) roda em primeiro plano, nunca
+em segundo plano.
+
+**Agente especialista entra como guia, não como subagente.** Se o projeto tem agentes de
+implementação em `.claude/agents/`, leia **só os das áreas que a fatia toca** (pelo `description`
+de cada um e as pastas das tarefas) antes de escrever código, e siga o método e as checagens
+deles como se fossem seus. Leia o arquivo; não invoque o agente.
+
+**Prova na tela sem agente de QA** (fatia que toca tela). Agente de QA também é subagente: não o
+chame. No lugar dele, antes do commit:
+
+1. Leia a linha *QA da fatia* em `## Qualidade` do `flow.md`. Em branco, ausente, ou sem roteiro
+   para a área tocada → não invente um: registre a pendência (abaixo) com o motivo e siga.
+2. Troque `{modulo}` pela área que a fatia toca (uma execução por área) e rode o comando **uma
+   vez**, em primeiro plano, com `</dev/null` e com o limite da linha
+   (padrão: 300 s): `perl -e 'alarm <s>; exec @ARGV' -- <comando>`.
+3. Falhou por falta de pré-requisito, travou ou estourou o tempo → **não repita e não tente
+   consertar o ambiente** (navegador, daemon, containers): registre a pendência e siga. Falha do
+   **roteiro** (a tela não faz o que ele espera) é achado: corrija a tela se o defeito é dela; se
+   o roteiro é que está desatualizado, registre como desvio.
+4. Passou → cite o relatório que ele gerou na nota de prova da fatia.
+
+Pendência = no `fatias.md`, na seção da fatia, a linha
+`> Prova na tela: pendente — <motivo em uma frase>`. A fatia **não** bloqueia por isso: o
+fechamento, com o usuário, faz essa prova antes da revisão.
+
 Leia `${CLAUDE_PLUGIN_ROOT}/skills/implement/ciclo.md` e siga-o inteiro para essa fatia: leitura
 mínima (o dossiê `fatias/<NN>.md` no lugar do program design), teste primeiro, código,
 verificação focada, anti-vazamento, prova e commit.

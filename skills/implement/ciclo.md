@@ -17,7 +17,9 @@ terminar. Daí as regras:
 - **Perguntas de localização vão para um subagente** (`Explore`, quando disponível): "quem chama
   X?", "onde isso é registrado?", "qual o padrão dos vizinhos?". Peça a resposta como
   `arquivo:linha` + uma frase. Ele gasta o contexto dele; aqui entra só a conclusão. Uma pergunta
-  que um `grep -n` resolve não precisa de subagente.
+  que um `grep -n` resolve não precisa de subagente. **No modo autônomo (`implement-autonomo`)
+  não há subagente nenhum**: lá ele roda em segundo plano e morre quando o turno termina; use
+  `grep -n` e leitura por intervalo.
 - **Saída de comando enxuta**: teste, lint, typecheck, build e geração de código rodam no modo
   mais silencioso que a ferramenta tiver (`-q`, `--tb=short`, `--silent`, `--quiet`) e com a saída
   inteira num arquivo, mostrando só o fim:

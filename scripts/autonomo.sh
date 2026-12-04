@@ -11,7 +11,15 @@
 #   --com-mcp          mantém os servidores MCP configurados (padrão: a sessão roda sem eles,
 #                      porque as ferramentas deles entram no contexto de toda chamada)
 #   --esperar          ao bater no limite de uso, dorme até a janela renovar e retoma sozinho
+#   --ate-fatia <n>    para cada change depois de concluir a fatia n (as seguintes ficam pendentes);
+#                      vale também para o --estimar
 #   --estimar          só imprime a estimativa de arquivos e tokens por fatia pendente e sai
+#
+# Ambiente:
+#   FLOW_PLUGIN_DIR    pasta de uma cópia de desenvolvimento do plugin: as sessões a carregam com
+#                      --plugin-dir. Desative o plugin instalado enquanto testa a cópia — com os
+#                      dois carregados, os hooks rodam duas vezes e não há garantia de qual
+#                      flow:implement-autonomo responde.
 #
 # Gerado pela skill /flow:autonomo, que confere as pré-condições e monta a fila.
 
@@ -22,6 +30,7 @@ MAX_TURNOS=80
 ESPERAR=0
 COM_MCP=0
 SO_ESTIMAR=0
+ATE_FATIA=""
 TETO_ARQUIVOS=15
 
 # Estimativa: tokens processados por sessão ≈ BASE + POR_ARQUIVO × arquivos (milhões, quase tudo
@@ -33,7 +42,7 @@ EST_BASE=2
 EST_POR_ARQUIVO=0.5
 
 uso() {
-  echo "uso: $0 [--model <id>] [--max-turns <n>] [--esperar] [--com-mcp] [--estimar] <caminho-do-projeto> <slug> [<slug> ...]" >&2
+  echo "uso: $0 [--model <id>] [--max-turns <n>] [--esperar] [--com-mcp] [--ate-fatia <n>] [--estimar] <caminho-do-projeto> <slug> [<slug> ...]" >&2
   exit 2
 }
 
@@ -43,6 +52,7 @@ while [ "$#" -gt 0 ]; do
     --max-turns) [ "$#" -ge 2 ] || uso; MAX_TURNOS="$2"; shift 2 ;;
     --esperar) ESPERAR=1; shift ;;
     --com-mcp) COM_MCP=1; shift ;;
+    --ate-fatia) [ "$#" -ge 2 ] || uso; ATE_FATIA="$2"; shift 2 ;;
     --estimar) SO_ESTIMAR=1; shift ;;
     --) shift; break ;;
     -*) echo "opção desconhecida: $1" >&2; uso ;;
@@ -51,6 +61,9 @@ while [ "$#" -gt 0 ]; do
 done
 
 [ "$#" -ge 2 ] || uso
+case "$ATE_FATIA" in
+  *[!0-9]*) echo "--ate-fatia precisa de um número de fatia: $ATE_FATIA" >&2; uso ;;
+esac
 
 PROJETO="$(cd "$1" && pwd)" || { echo "projeto não encontrado: $1" >&2; exit 2; }
 shift
@@ -140,6 +153,9 @@ estimar_change() { # imprime a estimativa da change; devolve 1 se alguma fatia p
   [ -f "$status" ] && [ -f "$fatias" ] || { echo "  $slug: status.md ou fatias.md não encontrado"; return 1; }
   echo "  $slug:"
   for n in $(numeros_pendentes "$status"); do
+    if [ -n "$ATE_FATIA" ] && [ "$n" -gt "$ATE_FATIA" ]; then
+      echo "    (fatias depois da $ATE_FATIA ficam de fora: --ate-fatia)"; break
+    fi
     arq="$(arquivos_da_fatia "$fatias" "$n")"
     tok="$(estimar_tokens "$arq")"
     total="$(awk -v t="$total" -v x="$tok" 'BEGIN { print t + x }')"
@@ -182,6 +198,8 @@ echo "⚠️  Este script roda o Claude Code SEM pedir permissões (--dangerousl
 echo "   Recomendado: rodar dentro de um container ou VM descartável."
 echo "   Ele divide o mesmo limite de uso das suas conversas: evite rodar com outra sessão pesada."
 echo "   Log: $LOG"
+[ -n "${FLOW_PLUGIN_DIR:-}" ] && echo "   Cópia de desenvolvimento do plugin: $FLOW_PLUGIN_DIR (desative o instalado)"
+[ -n "$ATE_FATIA" ] && echo "   Cada change para depois da fatia $ATE_FATIA."
 echo
 
 log() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$LOG"; }
@@ -341,6 +359,11 @@ for SLUG in "${FILA[@]}"; do
       CONCLUIDAS+=("$SLUG"); break
     fi
 
+    if [ -n "$ATE_FATIA" ] && [ "$(numeros_pendentes "$STATUS" | head -n1)" -gt "$ATE_FATIA" ]; then
+      log "--ate-fatia $ATE_FATIA: fatias até a $ATE_FATIA concluídas, a change para aqui"
+      CONCLUIDAS+=("$SLUG (até a fatia $ATE_FATIA)"); break
+    fi
+
     VOLTA=$((VOLTA + 1))
     if [ "$VOLTA" -gt "$MAX_VOLTAS" ]; then
       bloquear "$STATUS" "limite de $MAX_VOLTAS sessões atingido"
@@ -365,9 +388,16 @@ for SLUG in "${FILA[@]}"; do
           --max-turns "$MAX_TURNOS")
     [ -n "$FATIA_MODELO" ] && ARGS+=(--model "$FATIA_MODELO")
     [ "$COM_MCP" -eq 1 ] || ARGS+=(--strict-mcp-config)
+    # Cópia de desenvolvimento: carrega este plugin (skill e ciclo) em vez do instalado.
+    [ -n "${FLOW_PLUGIN_DIR:-}" ] && ARGS+=(--plugin-dir "$FLOW_PLUGIN_DIR")
 
     # FLOW_AUTONOMO liga o hook de leitura do plugin (scripts/leitura-hook.sh) nesta sessão.
-    ( cd "$PROJETO" && FLOW_AUTONOMO=1 FLOW_SLUG="$SLUG" FLOW_ESTADO="$ESTADO" claude "${ARGS[@]}" ) \
+    # A skill proíbe subagente no modo autônomo: no `claude -p` ele roda em segundo plano e é
+    # morto 600 s depois do fim do turno. Se ainda assim um for chamado, o teto maior deixa ele
+    # terminar o que estava escrevendo, em vez de largar arquivos pela metade para o stash.
+    ( cd "$PROJETO" && FLOW_AUTONOMO=1 FLOW_SLUG="$SLUG" FLOW_ESTADO="$ESTADO" \
+        CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS="${CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS:-1800000}" \
+        claude "${ARGS[@]}" ) \
       >"$JSONL" 2>"$JSONL.err"
     CODIGO=$?
     cat "$JSONL.err" >>"$LOG"

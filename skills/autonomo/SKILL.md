@@ -92,6 +92,12 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/autonomo.sh" --model <id> [--esperar] "<raiz
 - `--model` leva o modelo escolhido (o da conversa, por padrão): sem ele, o `claude -p` usa o
   modelo padrão da linha de comando, que pode não ser o mesmo.
 - `--max-turns` (padrão 80) é a rede de segurança por sessão; só mude se o usuário pedir.
+- `--ate-fatia <n>` para cada change da fila depois da fatia `n` (as seguintes ficam pendentes
+  para outra rodada). Use quando o usuário quiser só parte de uma change; passe o mesmo valor ao
+  `--estimar`.
+- Fatia que toca tela: a sessão não roda agente de QA (é subagente, e no modo autônomo subagente
+  morre no fim do turno). Ela usa a linha *QA da fatia* do `flow.md`; sem ela, a prova na tela
+  fica pendente para o fechamento. Se a fila tem fatias de tela e a linha está em branco, avise.
 - As sessões rodam **sem servidores MCP** (as ferramentas deles pesam em toda chamada). Se a prova
   ou os testes de alguma fatia da fila dependem de um MCP (um navegador, por exemplo), acrescente
   `--com-mcp` e diga por quê.

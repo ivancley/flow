@@ -1,7 +1,7 @@
 {
   "name": "flow",
   "description": "Conduz o desenvolvimento por conversa, do mapeamento do projeto à entrega",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": {
     "name": "Ivancley Brito"
   },

@@ -29,6 +29,12 @@ Para cada cenário das `specs/` da change, o teste correspondente na tabela *Cob
 comando *Testes* com os arquivos de teste deles). Cenário sem teste, teste ausente ou falhando →
 bloqueia: corrija antes de seguir.
 
+**Provas pendentes do modo autônomo**: `grep -n 'Prova na tela: pendente' <change>/fatias.md`.
+Cada ocorrência é uma fatia cuja prova na tela não rodou. Faça-a agora: com um revisor de tela em
+`## Revisores` que se aplica, rode-o sobre as áreas dessas fatias; sem revisor, execute a **Prova**
+da fatia e mostre o resultado ao usuário. Falhou → achado bloqueante (passo 4). Passou → troque a
+linha por `> Prova na tela: feita no fechamento — <relatório ou o que se viu>`.
+
 ## 3. Simplificação
 
 Siga `${CLAUDE_PLUGIN_ROOT}/skills/simplificar/modo-change.md` sobre o diff da change: aplica sozinha

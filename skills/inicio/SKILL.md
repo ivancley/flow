@@ -252,6 +252,10 @@ fatia: no modo time fica com a CI; no modo solo roda uma vez, no fechamento.
 - Testes relacionados: `<comando com {arquivos}>`
 - Typecheck: `<comando>`
 - Lint: `<comando>`
+- QA da fatia: `<comando que roda o roteiro de tela de uma área; {modulo} = a área tocada>` (limite 300 s)
+
+*QA da fatia* é a prova na tela no modo autônomo, onde agente de QA não roda. Em branco, a fatia
+que toca tela fica com a prova pendente para o fechamento.
 
 ## Entrega
 
