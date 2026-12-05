@@ -47,6 +47,10 @@ terminar. Daí as regras:
   *Arquivos* e de *Tipos e assinaturas* que a fatia cita e as linhas do *Plano de testes* dos
   testes dela, achadas com `grep -n` e lidas por intervalo. Na trilha de defeito, o
   `diagnostico.md` (seções *Causa raiz* e *Correção*).
+- `<change>/mockups/` — só quando o dossiê tem a seção *Tela*, e só o intervalo de linhas que
+  ela cita (mais o `<style>` do topo, se precisar entender uma classe). Sem dossiê e com
+  `mockups/`: `grep -n '<h2>'` no arquivo e as seções que casam com a entrega da fatia. O mockup
+  diz **o que** aparece e **onde**; o visual segue o que o projeto já usa, não o CSS do mockup.
 - `<estado>/flow.md` — seções `## Qualidade`, `## Entrega`, `## Revisores` e, se houver,
   `## Containers`.
 - O `CLAUDE.md` das áreas que a fatia toca (os do caminho de cada arquivo das tarefas).
@@ -122,6 +126,11 @@ Execute a **Prova** da fatia e mostre a **saída real** — o comando e o que el
 que prova, não a saída inteira), ou os passos na tela e o que apareceu. Compare com o resultado
 esperado escrito no `fatias.md`. Não confere → a fatia não fecha: investigue e corrija, ou trate
 como desvio.
+
+Fatia com *Tela* no dossiê: a prova confere também a tela construída com as seções do mockup
+citadas — os mesmos elementos, rótulos, estados e ordem. Diferença de acabamento (cor, espaço,
+fonte) não conta; elemento, estado ou texto que falta ou sobra é a fatia que não fechou, ou um
+desvio a registrar.
 
 ## 6. Commit
 

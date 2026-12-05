@@ -55,7 +55,7 @@ aprovada por você antes da seguinte:
 
 | Etapa | Skill | O que produz |
 |---|---|---|
-| 1. Produto | `discover` | Entrevista uma pergunta por vez; grava proposta, specs com cenários (DADO/QUANDO/ENTÃO) e cria a branch `feat/<slug>` |
+| 1. Produto | `discover` | Entrevista uma pergunta por vez; grava proposta, specs com cenários (DADO/QUANDO/ENTÃO) e, quando a mudança mexe no que se vê, um mockup HTML por tela com todos os estados, aberto no navegador para você aprovar; cria a branch `feat/<slug>` |
 | 2. Arquitetura | `design` | `arquitetura.md` e ADRs técnicos (só na trilha completa) |
 | 3. Program design | `design` | `program-design.md`: arquivos, assinaturas, plano de testes |
 | 4. Fatias | `plan` | `fatias.md`: fatias verticais com cenários, testes, tarefas e prova; e um dossiê por fatia (`fatias/NN.md`) com só o que a implementação dela precisa ler |

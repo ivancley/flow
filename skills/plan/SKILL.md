@@ -179,6 +179,9 @@ todas as chamadas dela. Com o dossiê, ela não abre `program-design.md`, `arqui
 - `<arquivo>:<linha>` — <o que há ali e o que a fatia faz: registrar a rota, acrescentar o item…>
 - padrão a seguir: `<arquivo vizinho>:<linhas>` — <o que copiar dele>
 
+## Tela
+- `mockups/01-<tela>.html`, seções <2 e 3> (linhas <55–84>) — <o que a fatia constrói delas>
+
 ## Fora desta fatia
 <o que parece caber aqui mas é de outra fatia, para a sessão não se adiantar>
 ```
@@ -190,6 +193,12 @@ todas as chamadas dela. Com o dossiê, ela não abre `program-design.md`, `arqui
   não usa.
 - Os *Pontos de integração* saem do código real (Passo 2), com `arquivo:linha` conferido — é o que
   poupa a sessão de sair lendo arquivos para descobrir onde encaixar.
+- **Tela**: só em fatia que constrói ou muda algo visível, e só se a change tem `mockups/`. Cite
+  o arquivo, os números das seções (`<h2>N. …`) que a fatia entrega e o intervalo de linhas delas
+  (`grep -n '<h2>' mockups/*.html` dá os limites) — a sessão lê só esse intervalo. Toda seção de
+  todo mockup cai em **exatamente uma** fatia; seção sem fatia é tela que ninguém vai construir.
+  Na **Prova** dessa fatia no `fatias.md`, o resultado esperado cita as mesmas seções ("a tela
+  confere com `mockups/01-turma.html`, seções 2 e 3").
 - Mudou o `fatias.md` depois (ajuste na aprovação, retrocesso), atualize os dossiês afetados.
 - Trilha leve com uma fatia só: o dossiê ainda vale; pode ser bem curto.
 

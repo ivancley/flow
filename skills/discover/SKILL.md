@@ -201,11 +201,80 @@ Regras:
   o nome não existir lá, é *adicionado*.
 - A spec viva não é tocada nesta etapa — a promoção acontece no fechamento da change.
 
-### `mockups/` (só completa, só com interface)
+### `mockups/` (sempre que a change muda o que se vê)
 
-Um HTML puro por tela (`mockups/<tela>.html`), sem framework nem dependência externa, com dados de
-exemplo plausíveis e os estados que a entrevista decidiu (vazio, erro). Descartável. Mostre o
-caminho e itere até o usuário dizer que é isso.
+Obrigatório, **nas duas trilhas**, quando a change cria uma tela ou muda o layout de uma que
+existe: componente novo, campo, botão, coluna, estado, mensagem, ordem ou agrupamento do que
+aparece. Mudança só de regra, de dado ou de texto que não mexe no layout não tem mockup.
+
+É a visão preliminar do que vai ser construído: quem aprova a Etapa 1 vê a tela antes de existir
+código, e as etapas seguintes usam o mockup como referência (o `plan` cita as seções dele no
+dossiê de cada fatia; a prova da fatia compara a tela construída com elas).
+
+Um arquivo por tela, numerado na ordem em que a pessoa passa por elas:
+`mockups/01-<tela>.html`, `mockups/02-<tela>.html`.
+
+```html
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — <tela></title>
+<!-- Mockup descartável (Etapa 1). O visual real segue o que o projeto já usa. -->
+<style>/* CSS próprio e simples, tudo aqui dentro */</style>
+</head>
+<body>
+<h1><nome da tela, com um dado de exemplo></h1>
+
+<h2>1. <estado ou momento, em palavras de quem usa></h2>
+<p class="cenario">Cenário: <capacidade> › <nome do cenário na spec></p>
+<section class="quadro">…a tela nesse estado…</section>
+
+<h2>2. <próximo estado></h2>
+…
+</body>
+</html>
+```
+
+- **Uma seção numerada (`<h2>N. …`) por estado ou momento** que a entrevista decidiu: o estado
+  normal, o vazio, o erro, o só-leitura, o diálogo de confirmação, o painel que abre, a linha
+  dessa tela numa lista de outra. Todos na mesma página, um embaixo do outro — sem clique nem
+  JavaScript para chegar neles.
+- **Cada seção diz que cenário ilustra** (a linha `Cenário:`), com o nome exato do cenário nas
+  `specs/` da change. Cenário que muda o que se vê e não tem seção, ou seção sem cenário, é
+  sinal de spec ou mockup incompleto: corrija antes da aprovação.
+- **HTML puro e autossuficiente**: sem framework, sem CDN, sem imagem externa, sem fonte externa.
+  Abre com dois cliques, sem servidor.
+- **Dados de exemplo plausíveis**, no vocabulário do projeto (nomes, papéis e rótulos reais do
+  domínio), incluindo o caso feio que a entrevista levantou (nome longo, lista grande, item
+  inativo).
+- **Visual simples e neutro.** Não leia o design system nem os estilos do projeto para imitá-los:
+  custa contexto e faz o descartável parecer definitivo. O mockup decide **o que** aparece e
+  **onde**; o acabamento é da implementação.
+- **Curto**: até ~150 linhas por arquivo. Tela com estados demais para isso é mais de uma tela.
+
+**Abrir no navegador.** Gravado (ou alterado) o mockup, abra cada arquivo, com caminho absoluto:
+
+```bash
+( open "<arquivo>" || xdg-open "<arquivo>" || wslview "<arquivo>" ) >/dev/null 2>&1 \
+  && echo "ABRIU" || echo "NAO_ABRIU"
+```
+
+- `ABRIU` → diga em uma linha: `Mockup aberto no navegador: <arquivo>`.
+- `NAO_ABRIU` (sandbox, sessão remota, sem navegador) → **não siga calado**. Sinalize, em bloco
+  próprio e antes de qualquer outra coisa da mensagem:
+
+  ```
+  ⚠️  Não consegui abrir o mockup no navegador. Abra você antes de aprovar:
+      open "<caminho absoluto>"
+      file://<caminho absoluto>
+  ```
+
+  Uma entrada por arquivo. Não tente de novo por outro meio nem trate como erro da etapa.
+
+Itere até o usuário dizer que é isso: ajuste o arquivo, abra de novo, e leve para as `specs/` e
+para a `proposta.md` toda decisão que o mockup revelar (um estado esquecido vira cenário).
 
 ### ADR (quando couber)
 
@@ -240,7 +309,10 @@ só quando a Etapa 1 for aprovada; até lá, o novo fica como *proposto* e cita 
 ## Passo 6 — Aprovação
 
 1. Apresente no máximo 10 bullets com as decisões principais e o caminho da `proposta.md`. Não
-   cole os arquivos no chat.
+   cole os arquivos no chat. Com mudança de layout, liste os mockups (`mockups/01-<tela>.html —
+   <N> estados`) e diga se cada um abriu no navegador; para o que não abriu, repita o aviso
+   `⚠️  Não consegui abrir…` com o caminho. Change que muda layout e não tem mockup **não** vai
+   para aprovação: gere-o antes.
 2. Se houver pergunta em aberto que bloqueia a proposta, diga qual e **não** peça aprovação: ela
    precisa de resposta antes.
 3. Pergunte exatamente: **"Aprova a Etapa 1, ou o que deve mudar?"**
